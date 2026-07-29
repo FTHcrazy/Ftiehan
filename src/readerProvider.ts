@@ -42,7 +42,10 @@ export class ReaderWebviewProvider implements vscode.WebviewViewProvider {
 
   resolveWebviewView(webviewView: vscode.WebviewView) {
     this.view = webviewView;
-    webviewView.webview.options = { enableScripts: true };
+    webviewView.webview.options = {
+      enableScripts: true,
+      localResourceRoots: [vscode.Uri.joinPath(this.extensionUri, 'resources', 'dist')],
+    };
     webviewView.webview.html = this.loadHtml(webviewView.webview);
 
     webviewView.webview.onDidReceiveMessage((msg) => {
@@ -122,11 +125,20 @@ export class ReaderWebviewProvider implements vscode.WebviewViewProvider {
   }
 
   private loadHtml(webview: vscode.Webview): string {
-    const htmlUri = webview.asWebviewUri(
-      vscode.Uri.joinPath(this.extensionUri, "resources", "index.html"),
-    );
-    const htmlPath = vscode.Uri.parse(htmlUri.toString()).fsPath;
-    return fs.readFileSync(htmlPath, "utf-8");
+    const distUri = vscode.Uri.joinPath(this.extensionUri, 'resources', 'dist');
+    const htmlPath = vscode.Uri.joinPath(distUri, 'index.html');
+    let html = fs.readFileSync(htmlPath.fsPath, 'utf-8');
+
+    html = html.replace(/(href|src)=["']([^"']+)["']/g, (match, attr, url) => {
+      if (/^(https?:|data:|blob:|mailto:|tel:)/.test(url)) {
+        return match;
+      }
+      const normalized = url.replace(/^\.\//, '').replace(/^\//, '');
+      const assetUri = webview.asWebviewUri(vscode.Uri.joinPath(distUri, normalized));
+      return `${attr}="${assetUri}"`;
+    });
+
+    return html;
   }
 
   private async openBooksFolder() {
