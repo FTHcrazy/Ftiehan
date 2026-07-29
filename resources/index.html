@@ -1,0 +1,531 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: var(--vscode-font-family, sans-serif);
+        color: var(--vscode-foreground, #ccc);
+        background: var(--vscode-sideBar-background, #1e1e1e);
+        padding: 0px;
+      }
+      .toolbar {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 16px;
+        position: fixed;
+        left: 12px;
+        right: 12px;
+        top: 22px;
+        z-index: 200;
+        background: var(--vscode-sideBar-background, #1e1e1e);
+      }
+      button {
+        flex: 1;
+        padding: 4px 0;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 12px;
+        background: var(--vscode-sideBar-background, #1e1e1e);
+        color: var(--vscode-button-foreground, #fff);
+      }
+      button:hover {
+        background: var(--vscode-list-hoverBackground, #2a2d2e);
+      }
+      h3 {
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 8px;
+        opacity: 0.7;
+      }
+      ul {
+        list-style: none;
+      }
+      li {
+        padding: 4px 10px;
+        border-radius: 4px;
+        margin-bottom: 4px;
+        font-size: 12px;
+        background: var(--vscode-list-hoverBackground, #2a2d2e);
+        cursor: default;
+      }
+      .empty {
+        text-align: center;
+        opacity: 0.4;
+        padding: 32px 0;
+        font-size: 13px;
+      }
+      /* 阅读视图 */
+      #readerView {
+        display: none;
+      }
+      .reader-header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        position: fixed;
+        left: 0px;
+        right: 0px;
+        top: 0px;
+        z-index: 199;
+        height: 30px;
+        background: var(--vscode-editor-background, #1e1e1e);
+      }
+      .reader-header button {
+        flex: none;
+        padding: 2px 8px;
+        font-size: 12px;
+      }
+      .reader-title {
+        font-size: 12px;
+        font-weight: 600;
+        flex: 1;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .reader-content {
+        font-size: 14px;
+        line-height: 1.8;
+        white-space: pre-wrap;
+        word-break: break-word;
+        padding: 12px;
+        border-radius: 4px;
+        background: var(--vscode-editor-background, #1e1e1e);
+        overflow-y: auto;
+      }
+      /* 给列表和阅读区域预留顶部空间，避免被固定头部遮挡 */
+      #emptyTip {
+        margin-top: 40px;
+      }
+      #bookList {
+        margin-top: 40px;
+      }
+      #readerView {
+        margin-top: 30px;
+        background: var(--vscode-editor-background, #1e1e1e);
+      }
+      /* 阅读内容距离固定头部的间距 */
+      .reader-content {
+        margin-top: 30px;
+      }
+      .reader-content p {
+        text-indent: 2em;
+      }
+      .chapter-nav {
+        display: flex;
+        gap: 8px;
+      }
+      .chapter-nav button {
+        flex: 1;
+        padding: 2px 0;
+        font-size: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--vscode-list-hoverBackground, #2a2d2e);
+      }
+      .chapter-nav button:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
+      .error-tip {
+        text-align: center;
+        color: var(--vscode-errorForeground, #f48771);
+        padding: 16px 0;
+        font-size: 13px;
+      }
+      .loading-tip {
+        text-align: center;
+        opacity: 0.6;
+        padding: 32px 0;
+        font-size: 13px;
+      }
+      .toc-list {
+        list-style: none;
+        max-height: calc(100vh - 65px);
+        overflow-y: auto;
+      }
+      .toc-item {
+        padding: 4px 10px;
+        border-radius: 4px;
+        margin-bottom: 4px;
+        font-size: 12px;
+        background: var(--vscode-list-hoverBackground, #2a2d2e);
+        cursor: default;
+      }
+      .toc-item.clickable {
+        cursor: pointer;
+      }
+      .toc-item.clickable:hover {
+        background: var(--vscode-list-activeSelectionBackground, #094771);
+      }
+      .toc-item.level-2 {
+        padding-left: 24px;
+      }
+      .toc-item.level-3 {
+        padding-left: 38px;
+      }
+      .toc-item.level-4 {
+        padding-left: 52px;
+      }
+      .toc-item.last-read {
+        background-color: #ff6700;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="toolbar">
+      <button id="btnAdd">+ 新增</button>
+      <button id="btnRefresh">刷新列表</button>
+      <button id="btnSettings">设置</button>
+    </div>
+    <h3>我的书架</h3>
+    <ul id="bookList"></ul>
+    <div id="emptyTip" class="empty">暂无书籍，点击上方新增</div>
+
+    <!-- 阅读视图 -->
+    <div id="readerView">
+      <div class="reader-header">
+        <button id="btnBack">返回</button>
+        <span class="reader-title" id="readerTitle"></span>
+      </div>
+      <div class="reader-content" id="readerContent"></div>
+      <div class="chapter-nav" id="chapterNav" style="display: none">
+        <button id="btnPrev">上一章</button>
+        <button id="btnNext">下一章</button>
+      </div>
+    </div>
+
+    <!-- 设置面板 -->
+    <div id="settingsPanel" style="display: none; padding-top: 12px">
+      <h3>阅读设置</h3>
+      <div
+        style="display: flex; gap: 8px; align-items: center; margin-bottom: 8px"
+      >
+        <label style="width: 120px">字体大小 (px)</label>
+        <input id="inputFontSize" type="number" min="10" max="48" step="1" />
+      </div>
+      <div
+        style="display: flex; gap: 8px; align-items: center; margin-bottom: 8px"
+      >
+        <label style="width: 120px">行高</label>
+        <input id="inputLineHeight" type="number" min="1" max="3" step="0.1" />
+      </div>
+      <div
+        style="display: flex; gap: 8px; align-items: center; margin-bottom: 8px"
+      >
+        <label style="width: 120px">段落间距 (px)</label>
+        <input id="inputParaSpacing" type="number" min="0" max="64" step="1" />
+      </div>
+      <div style="display: flex; gap: 8px">
+        <button id="btnSaveSettings">保存</button>
+        <button id="btnCloseSettings">关闭</button>
+      </div>
+    </div>
+
+    <script>
+      const vscode = acquireVsCodeApi();
+      const bookList = document.getElementById("bookList");
+      const emptyTip = document.getElementById("emptyTip");
+      const readerView = document.getElementById("readerView");
+      const readerTitle = document.getElementById("readerTitle");
+      const readerContent = document.getElementById("readerContent");
+      const toolbar = document.querySelector(".toolbar");
+      const listHeading = document.querySelector("h3");
+      const btnBack = document.getElementById("btnBack");
+      const chapterNav = document.getElementById("chapterNav");
+      const btnPrev = document.getElementById("btnPrev");
+      const btnNext = document.getElementById("btnNext");
+      const btnSettings = document.getElementById("btnSettings");
+      const settingsPanel = document.getElementById("settingsPanel");
+      const inputFontSize = document.getElementById("inputFontSize");
+      const inputLineHeight = document.getElementById("inputLineHeight");
+      const inputParaSpacing = document.getElementById("inputParaSpacing");
+      const btnSaveSettings = document.getElementById("btnSaveSettings");
+      const btnCloseSettings = document.getElementById("btnCloseSettings");
+
+      // 当前章节目录状态，用于章节内容页返回
+      let currentToc = null;
+      // 当前视图：'list' | 'toc' | 'content'
+      let currentView = "list";
+      // 当前阅读的章节索引
+      let currentChapterIndex = -1;
+
+      document.getElementById("btnAdd").addEventListener("click", () => {
+        vscode.postMessage({ type: "addBook" });
+      });
+
+      document.getElementById("btnRefresh").addEventListener("click", () => {
+        vscode.postMessage({ type: "refresh" });
+      });
+
+      btnSettings.addEventListener("click", () => {
+        settingsPanel.style.display =
+          settingsPanel.style.display === "none" ? "block" : "none";
+      });
+
+      btnCloseSettings.addEventListener("click", () => {
+        settingsPanel.style.display = "none";
+      });
+
+      btnSaveSettings.addEventListener("click", () => {
+        const fsz = Number(inputFontSize.value) || 14;
+        const lh = Number(inputLineHeight.value) || 1.8;
+        const ps = Number(inputParaSpacing.value) || 12;
+        vscode.postMessage({
+          type: "saveSettings",
+          settings: { fontSize: fsz, lineHeight: lh, paragraphSpacing: ps },
+        });
+      });
+
+      btnBack.addEventListener("click", () => {
+        if (currentView === "content" && currentToc) {
+          // 从章节内容返回章节目录
+          showToc(
+            currentToc.bookTitle,
+            currentToc.toc,
+            currentToc.fileName,
+            currentToc.chapters,
+          );
+        } else {
+          // 从章节目录返回书架列表
+          showListView();
+          vscode.postMessage({ type: "refresh" });
+        }
+      });
+
+      window.addEventListener("message", (e) => {
+        const msg = e.data;
+        if (msg.type === "bookList") {
+          renderList(msg.books);
+        } else if (msg.type === "settings") {
+          const s = msg.settings || {};
+          inputFontSize.value = s.fontSize || 14;
+          inputLineHeight.value = s.lineHeight || 1.8;
+          inputParaSpacing.value = s.paragraphSpacing || 12;
+          applySettings(s);
+        } else if (msg.type === "toc") {
+          showToc(
+            msg.bookTitle,
+            msg.toc,
+            msg.fileName,
+            msg.chapters,
+            msg.lastRead,
+          );
+        } else if (msg.type === "chapterContent") {
+          showChapterContent(msg.content, msg.chapterIndex);
+        } else if (msg.type === "bookError") {
+          showError(msg.error);
+        }
+      });
+
+      function showListView() {
+        currentView = "list";
+        currentToc = null;
+        btnBack.textContent = "返回";
+        toolbar.style.display = "flex";
+        listHeading.style.display = "block";
+        bookList.style.display = "block";
+        emptyTip.style.display = "block";
+        readerView.style.display = "none";
+      }
+
+      function showToc(title, toc, fileName, chapters, lastRead) {
+        currentView = "toc";
+        currentToc = { bookTitle: title, toc, fileName, chapters };
+        btnBack.textContent = "返回书架";
+        toolbar.style.display = "none";
+        listHeading.style.display = "none";
+        bookList.style.display = "none";
+        emptyTip.style.display = "none";
+        readerView.style.display = "block";
+        readerTitle.textContent = title;
+        readerContent.innerHTML = "";
+        chapterNav.style.display = "none";
+        const ul = document.createElement("ul");
+        ul.className = "toc-list";
+        (toc || []).forEach((item, index) => {
+          const li = document.createElement("li");
+          li.className = "toc-item level-" + Math.min(item.level || 1, 4);
+          li.textContent = item.title;
+          if (fileName && chapters && chapters[index]) {
+            li.className += " clickable";
+            const chapter = chapters[index];
+            const nextOffset = chapters[index + 1]
+              ? chapters[index + 1].offset
+              : undefined;
+            li.addEventListener("click", () => {
+              requestChapter(index);
+            });
+          }
+          ul.appendChild(li);
+        });
+        readerContent.appendChild(ul);
+
+        // 若存在上次阅读记录，滚动并高亮对应章节
+        if (
+          typeof lastRead === "number" &&
+          lastRead >= 0 &&
+          ul.children[lastRead]
+        ) {
+          const target = ul.children[lastRead];
+          target.classList.add("last-read");
+          setTimeout(() => {
+            try {
+              target.scrollIntoView({ behavior: "smooth", block: "center" });
+            } catch (e) {}
+          }, 50);
+        }
+      }
+
+      function requestChapter(index) {
+        if (
+          !currentToc ||
+          !currentToc.chapters ||
+          !currentToc.chapters[index]
+        ) {
+          return;
+        }
+        const chapter = currentToc.chapters[index];
+        const nextOffset = currentToc.chapters[index + 1]
+          ? currentToc.chapters[index + 1].offset
+          : undefined;
+        const title = currentToc.toc[index] ? currentToc.toc[index].title : "";
+        showLoading(title);
+        vscode.postMessage({
+          type: "readChapter",
+          fileName: currentToc.fileName,
+          offset: chapter.offset,
+          nextOffset,
+          chapterIndex: index,
+        });
+      }
+
+      btnPrev.addEventListener("click", () => {
+        if (currentChapterIndex > 0) {
+          requestChapter(currentChapterIndex - 1);
+        }
+      });
+
+      btnNext.addEventListener("click", () => {
+        if (
+          currentToc &&
+          currentChapterIndex < currentToc.chapters.length - 1
+        ) {
+          requestChapter(currentChapterIndex + 1);
+        }
+      });
+
+      function showChapterContent(content, chapterIndex) {
+        currentView = "content";
+        currentChapterIndex =
+          typeof chapterIndex === "number" ? chapterIndex : -1;
+        btnBack.textContent = "返回目录";
+        // 将内容按空行分段为 <p>，以支持段落间距
+        readerContent.innerHTML = "";
+        const paragraphs = content.split(/\n\s*\n/);
+        paragraphs.forEach((p) => {
+          const el = document.createElement("p");
+          el.textContent = p.replace(/\r/g, "\n");
+          el.style.margin = "0";
+          el.style.padding = "0";
+          el.style.whiteSpace = "pre-wrap";
+          readerContent.appendChild(el);
+        });
+        // 显示底部导航
+        if (
+          currentToc &&
+          currentToc.chapters &&
+          currentToc.chapters.length > 1
+        ) {
+          chapterNav.style.display = "flex";
+          btnPrev.disabled = currentChapterIndex <= 0;
+          btnNext.disabled =
+            currentChapterIndex >= currentToc.chapters.length - 1;
+        } else {
+          chapterNav.style.display = "none";
+        }
+        // 滚动到顶部
+        readerContent.scrollTop = 0;
+      }
+
+      function showError(error) {
+        toolbar.style.display = "none";
+        listHeading.style.display = "none";
+        bookList.style.display = "none";
+        emptyTip.style.display = "none";
+        readerView.style.display = "block";
+        readerTitle.textContent = "出错了";
+        readerContent.innerHTML = "";
+        const errDiv = document.createElement("div");
+        errDiv.className = "error-tip";
+        errDiv.textContent = error;
+        readerContent.appendChild(errDiv);
+      }
+
+      function showLoading(text) {
+        toolbar.style.display = "none";
+        listHeading.style.display = "none";
+        bookList.style.display = "none";
+        emptyTip.style.display = "none";
+        readerView.style.display = "block";
+        readerTitle.textContent = text || "";
+        readerContent.innerHTML = "";
+        const loadingDiv = document.createElement("div");
+        loadingDiv.className = "loading-tip";
+        loadingDiv.textContent = "正在加载…";
+        readerContent.appendChild(loadingDiv);
+      }
+
+      function renderList(books) {
+        bookList.innerHTML = "";
+        if (!books || books.length === 0) {
+          emptyTip.style.display = "block";
+          return;
+        }
+        emptyTip.style.display = "none";
+        books.forEach((name) => {
+          const li = document.createElement("li");
+          li.textContent = name;
+          li.addEventListener("click", () => {
+            showLoading(name);
+            vscode.postMessage({ type: "openBook", fileName: name });
+          });
+          bookList.appendChild(li);
+        });
+      }
+
+      function applySettings(s) {
+        const fsz = s && s.fontSize ? s.fontSize : 14;
+        const lh = s && s.lineHeight ? s.lineHeight : 1.8;
+        const ps = s && s.paragraphSpacing ? s.paragraphSpacing : 12;
+        document.documentElement.style.setProperty(
+          "--reader-font-size",
+          fsz + "px",
+        );
+        document.documentElement.style.setProperty(
+          "--reader-line-height",
+          String(lh),
+        );
+        document.documentElement.style.setProperty(
+          "--reader-paragraph-spacing",
+          ps + "px",
+        );
+        // 应用到阅读区域
+        readerContent.style.fontSize = fsz + "px";
+        readerContent.style.lineHeight = String(lh);
+        // 设置段落间距
+        Array.from(readerContent.querySelectorAll("p")).forEach((p) => {
+          p.style.marginBottom = ps + "px";
+        });
+      }
+    </script>
+  </body>
+</html>
