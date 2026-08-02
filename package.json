@@ -59,16 +59,17 @@
     "epub2": "^3.0.2",
     "iconv-lite": "^0.7.3",
     "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^7.18.2"
   },
   "devDependencies": {
     "@types/bluebird": "^3.5.42",
     "@types/mocha": "^10.0.10",
     "@types/node": "24.x",
-    "@types/vscode": "^1.106.0",
-    "@types/xml2js": "^0.4.14",
     "@types/react": "^18.3.4",
     "@types/react-dom": "^18.3.0",
+    "@types/vscode": "^1.106.0",
+    "@types/xml2js": "^0.4.14",
     "@vitejs/plugin-react": "^5.0.4",
     "@vscode/test-cli": "^0.0.15",
     "@vscode/test-electron": "^3.0.0",

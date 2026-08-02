@@ -21,7 +21,11 @@ export class ReaderWebviewProvider implements vscode.WebviewViewProvider {
   private readonly booksDir: string;
   private readonly fileEncodings = new Map<string, string>();
   private readonly state: vscode.Memento;
-  private settings: { fontSize: number; lineHeight: number; paragraphSpacing: number };
+  private settings: {
+    fontSize: number;
+    lineHeight: number;
+    paragraphSpacing: number;
+  };
   private progress: Record<string, { lastChapter: number; timestamp: number }>;
 
   constructor(
@@ -36,20 +40,26 @@ export class ReaderWebviewProvider implements vscode.WebviewViewProvider {
       fs.mkdirSync(this.booksDir, { recursive: true });
     }
     const defaults = { fontSize: 14, lineHeight: 1.8, paragraphSpacing: 12 };
-    this.settings = this.state.get('readerSettings', defaults);
-    this.progress = this.state.get('readerProgress', {});
+    this.settings = this.state.get("readerSettings", defaults);
+    this.progress = this.state.get("readerProgress", {});
   }
 
   resolveWebviewView(webviewView: vscode.WebviewView) {
     this.view = webviewView;
     webviewView.webview.options = {
       enableScripts: true,
-      localResourceRoots: [vscode.Uri.joinPath(this.extensionUri, 'resources', 'dist')],
+      localResourceRoots: [
+        vscode.Uri.joinPath(this.extensionUri, "resources", "dist"),
+      ],
     };
     webviewView.webview.html = this.loadHtml(webviewView.webview);
 
     webviewView.webview.onDidReceiveMessage((msg) => {
       switch (msg.type) {
+        case "init":
+          this.sendSettings();
+          this.sendBookList();
+          break;
         case "addBook":
           this.openBooksFolder();
           break;
@@ -59,7 +69,10 @@ export class ReaderWebviewProvider implements vscode.WebviewViewProvider {
         case "saveSettings":
           if (msg.settings) {
             this.settings = Object.assign(this.settings, msg.settings);
-            this.state.update('readerSettings', this.settings).then(() => {}, () => {});
+            this.state.update("readerSettings", this.settings).then(
+              () => {},
+              () => {},
+            );
             this.sendSettings();
           }
           break;
@@ -75,11 +88,16 @@ export class ReaderWebviewProvider implements vscode.WebviewViewProvider {
           this.openInEditor(msg.fileName);
           break;
         case "readChapter":
-            // 保存进度（若提供章节索引）
-            if (typeof msg.chapterIndex === 'number') {
-              this.saveProgress(msg.fileName, msg.chapterIndex);
-            }
-            this.readChapter(msg.fileName, msg.offset, msg.nextOffset, msg.chapterIndex).catch((e) => {
+          // 保存进度（若提供章节索引）
+          if (typeof msg.chapterIndex === "number") {
+            this.saveProgress(msg.fileName, msg.chapterIndex);
+          }
+          this.readChapter(
+            msg.fileName,
+            msg.offset,
+            msg.nextOffset,
+            msg.chapterIndex,
+          ).catch((e) => {
             this.view?.webview.postMessage({
               type: "bookError",
               error: `读取章节失败: ${e instanceof Error ? e.message : String(e)}`,
@@ -96,8 +114,14 @@ export class ReaderWebviewProvider implements vscode.WebviewViewProvider {
 
   private saveProgress(fileName: string, chapterIndex: number) {
     try {
-      this.progress[fileName] = { lastChapter: chapterIndex, timestamp: Date.now() };
-      this.state.update('readerProgress', this.progress).then(() => {}, () => {});
+      this.progress[fileName] = {
+        lastChapter: chapterIndex,
+        timestamp: Date.now(),
+      };
+      this.state.update("readerProgress", this.progress).then(
+        () => {},
+        () => {},
+      );
     } catch (e) {
       // ignore
     }
@@ -108,9 +132,9 @@ export class ReaderWebviewProvider implements vscode.WebviewViewProvider {
       fs.mkdirSync(this.booksDir, { recursive: true });
     }
     const books = this.scanBooks();
-    console.log('[mine-reader] initialScan found', books.length, 'books');
+    console.log("[mine-reader] initialScan found", books.length, "books");
     if (this.view) {
-      this.view.webview.postMessage({ type: 'bookList', books });
+      this.view.webview.postMessage({ type: "bookList", books });
     }
   }
 
@@ -125,16 +149,18 @@ export class ReaderWebviewProvider implements vscode.WebviewViewProvider {
   }
 
   private loadHtml(webview: vscode.Webview): string {
-    const distUri = vscode.Uri.joinPath(this.extensionUri, 'resources', 'dist');
-    const htmlPath = vscode.Uri.joinPath(distUri, 'index.html');
-    let html = fs.readFileSync(htmlPath.fsPath, 'utf-8');
+    const distUri = vscode.Uri.joinPath(this.extensionUri, "resources", "dist");
+    const htmlPath = vscode.Uri.joinPath(distUri, "index.html");
+    let html = fs.readFileSync(htmlPath.fsPath, "utf-8");
 
     html = html.replace(/(href|src)=["']([^"']+)["']/g, (match, attr, url) => {
       if (/^(https?:|data:|blob:|mailto:|tel:)/.test(url)) {
         return match;
       }
-      const normalized = url.replace(/^\.\//, '').replace(/^\//, '');
-      const assetUri = webview.asWebviewUri(vscode.Uri.joinPath(distUri, normalized));
+      const normalized = url.replace(/^\.\//, "").replace(/^\//, "");
+      const assetUri = webview.asWebviewUri(
+        vscode.Uri.joinPath(distUri, normalized),
+      );
       return `${attr}="${assetUri}"`;
     });
 
@@ -147,8 +173,13 @@ export class ReaderWebviewProvider implements vscode.WebviewViewProvider {
   }
 
   private sendSettings() {
-    if (!this.view) { return; }
-    this.view.webview.postMessage({ type: 'settings', settings: this.settings });
+    if (!this.view) {
+      return;
+    }
+    this.view.webview.postMessage({
+      type: "settings",
+      settings: this.settings,
+    });
   }
 
   private sendBookList() {
@@ -162,7 +193,10 @@ export class ReaderWebviewProvider implements vscode.WebviewViewProvider {
     const removed = keys.filter((k) => !bookSet.has(k));
     if (removed.length > 0) {
       removed.forEach((k) => delete this.progress[k]);
-      this.state.update('readerProgress', this.progress).then(() => {}, () => {});
+      this.state.update("readerProgress", this.progress).then(
+        () => {},
+        () => {},
+      );
     }
     this.view.webview.postMessage({ type: "bookList", books });
   }
@@ -183,19 +217,36 @@ export class ReaderWebviewProvider implements vscode.WebviewViewProvider {
     }
     const filePath = path.join(this.booksDir, fileName);
     const ext = path.extname(fileName).toLowerCase();
-    console.log("[mine-reader] openBook:", fileName, "ext:", ext, "path:", filePath);
+    console.log(
+      "[mine-reader] openBook:",
+      fileName,
+      "ext:",
+      ext,
+      "path:",
+      filePath,
+    );
 
     try {
-        if (ext === ".epub") {
+      if (ext === ".epub") {
         console.log("[mine-reader] Parsing EPUB...");
         const book = await EPub.createAsync(filePath);
-        console.log("[mine-reader] EPUB parsed, toc length:", (book.toc as any[])?.length);
+        console.log(
+          "[mine-reader] EPUB parsed, toc length:",
+          (book.toc as any[])?.length,
+        );
         const toc = (book.toc as any[]).map((item) => ({
           title: item.title || "未命名章节",
           level: item.level || 1,
         }));
         const bookTitle = book.metadata?.title || fileName;
-        this.view.webview.postMessage({ type: "toc", bookTitle, toc, fileName, chapters: undefined, lastRead: this.progress[fileName]?.lastChapter ?? -1 });
+        this.view.webview.postMessage({
+          type: "toc",
+          bookTitle,
+          toc,
+          fileName,
+          chapters: undefined,
+          lastRead: this.progress[fileName]?.lastChapter ?? -1,
+        });
       } else if (ext === ".txt") {
         console.log("[mine-reader] Parsing TXT chapters...");
         const chapters = await this.parseTxtChapters(filePath);
@@ -232,7 +283,9 @@ export class ReaderWebviewProvider implements vscode.WebviewViewProvider {
   }
 
   private decode(buf: Buffer, encoding: string): string {
-    return encoding === "utf-8" ? buf.toString("utf-8") : iconv.decode(buf, encoding);
+    return encoding === "utf-8"
+      ? buf.toString("utf-8")
+      : iconv.decode(buf, encoding);
   }
 
   /**
@@ -243,8 +296,10 @@ export class ReaderWebviewProvider implements vscode.WebviewViewProvider {
     filePath: string,
     encoding: string,
   ): Promise<{ title: string; offset: number }[]> {
-    const CHAPTER_RE = /^\s*(第[零一二三四五六七八九十百千万\d]+\s*[章节回卷集篇部节].*|Chapter\s+[\d０-９]+.*)$/i;
-    const META_RE = /[『」』「」]|作者[：:]|状态[：:]|内容简介|本书地址|更新时间|最后更新|txt下载/i;
+    const CHAPTER_RE =
+      /^\s*(第[零一二三四五六七八九十百千万\d]+\s*[章节回卷集篇部节].*|Chapter\s+[\d０-９]+.*)$/i;
+    const META_RE =
+      /[『」』「」]|作者[：:]|状态[：:]|内容简介|本书地址|更新时间|最后更新|txt下载/i;
     const chapters: { title: string; offset: number }[] = [];
 
     const buf = await fs.promises.readFile(filePath);
@@ -255,9 +310,10 @@ export class ReaderWebviewProvider implements vscode.WebviewViewProvider {
     for (const rawLine of lines) {
       // 去掉当前行末尾的 \r（如果有）
       const line = rawLine.replace(/\r$/, "");
-      const lineByteLen = encoding === "utf-8"
-        ? Buffer.byteLength(rawLine, "utf-8")
-        : iconv.encode(rawLine, encoding).length;
+      const lineByteLen =
+        encoding === "utf-8"
+          ? Buffer.byteLength(rawLine, "utf-8")
+          : iconv.encode(rawLine, encoding).length;
 
       if (!META_RE.test(line) && CHAPTER_RE.test(line)) {
         const trimmedTitle = line.trim();
@@ -285,13 +341,19 @@ export class ReaderWebviewProvider implements vscode.WebviewViewProvider {
     let chapters = await this._parseWithEncoding(filePath, "utf-8");
     if (chapters.length > 0) {
       this.fileEncodings.set(filePath, "utf-8");
-      console.log("[mine-reader] TXT parsed with utf-8, chapters:", chapters.length);
+      console.log(
+        "[mine-reader] TXT parsed with utf-8, chapters:",
+        chapters.length,
+      );
       return chapters;
     }
     // UTF-8 未找到章节，回退 GB18030
     chapters = await this._parseWithEncoding(filePath, "gb18030");
     this.fileEncodings.set(filePath, chapters.length > 0 ? "gb18030" : "utf-8");
-    console.log("[mine-reader] TXT parsed with gb18030, chapters:", chapters.length);
+    console.log(
+      "[mine-reader] TXT parsed with gb18030, chapters:",
+      chapters.length,
+    );
     return chapters;
   }
 
@@ -301,7 +363,9 @@ export class ReaderWebviewProvider implements vscode.WebviewViewProvider {
     nextOffset?: number,
     chapterIndex?: number,
   ) {
-    if (!this.view) { return; }
+    if (!this.view) {
+      return;
+    }
     const filePath = path.join(this.booksDir, fileName);
     const encoding = this.fileEncodings.get(filePath) || "utf-8";
     const fd = await fs.promises.open(filePath, "r");
@@ -312,7 +376,11 @@ export class ReaderWebviewProvider implements vscode.WebviewViewProvider {
       const buf = Buffer.alloc(len);
       await fd.read(buf, 0, len, offset);
       const content = this.decode(buf, encoding).replace(/^\s+/, "");
-      this.view.webview.postMessage({ type: "chapterContent", content, chapterIndex });
+      this.view.webview.postMessage({
+        type: "chapterContent",
+        content,
+        chapterIndex,
+      });
     } finally {
       await fd.close();
     }
