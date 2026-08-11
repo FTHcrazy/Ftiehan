@@ -1,0 +1,23 @@
+.home {
+  padding: 12px;
+
+  .book-list {
+    list-style: none;
+    overflow-y: auto;
+    li {
+      padding: 4px 10px;
+      border-radius: 4px;
+      margin-bottom: 4px;
+      font-size: 12px;
+      background: var(--vscode-list-hoverBackground, #2a2d2e);
+      cursor: pointer;
+    }
+  }
+
+  .empty {
+    text-align: center;
+    opacity: 0.4;
+    padding: 32px 0;
+    font-size: 13px;
+  }
+}
