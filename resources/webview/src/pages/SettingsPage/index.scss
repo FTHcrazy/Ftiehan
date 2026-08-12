@@ -1,3 +1,45 @@
 .settings-page {
+  .settings-herder {
+    display: flex;
+    height: 30px;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .settings-panel {
+    height: calc(100vh - 60px);
+    padding: 0 12px 12px 12px;
+    overflow-y: auto;
+  }
+
+  .settings-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+
+  .settings-row label {
+    width: 120px;
+  }
+
+  .settings-row input {
+    flex: 1;
+  }
+
+  .settings-text-input {
+    width: 60px;
+  }
+
+  .settings-actions {
+    display: flex;
+    gap: 8px;
+    height: 30px;
+    padding: 4px 12px;
     
+    button {
+      flex: 1;
+      font-size: 12px;
+    }
+  }
 }

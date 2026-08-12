@@ -1,6 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useEffect, useRef } from "react";
+import { useNavigate } from "react-router-dom";
 import { useReader } from "@/context/readerContext";
+import {
+  READER_SCROLL_EVENT,
+  type ReaderScrollDetail,
+} from "@/events/readerEvents";
 import "./index.scss";
 
 export default function ReaderPage() {
@@ -12,6 +16,29 @@ export default function ReaderPage() {
   useEffect(() => {
     contentRef.current?.scrollTo({ top: 0 });
   }, [currentChapterIndex]);
+
+  useEffect(() => {
+    const handleScroll = (e: Event) => {
+      const detail = (e as CustomEvent<ReaderScrollDetail>).detail;
+      const { amount = 120, direction } = detail;
+      if (contentRef.current) {
+        let base = 1;
+
+        if (direction === "up") {
+          base = -1;
+        }
+        contentRef.current.scrollBy({
+          top: base * amount,
+          behavior: "smooth",
+        });
+      }
+    };
+    window.addEventListener(READER_SCROLL_EVENT, handleScroll);
+
+    return () => {
+      window.removeEventListener(READER_SCROLL_EVENT, handleScroll);
+    };
+  }, []);
 
   const requestChapter = (index: number) => {
     if (!currentToc?.chapters?.[index]) return;
@@ -33,6 +60,7 @@ export default function ReaderPage() {
         <button onClick={() => navigate(-1)}>返回</button>
 
         <span>{currentToc?.bookTitle}</span>
+        <button onClick={() => navigate("/settings")}>设置</button>
       </div>
 
       {!content ? (

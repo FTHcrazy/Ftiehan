@@ -1,6 +1,18 @@
 .layout {
   width: 100%;
   height: 100%;
+
+  #globalMask {
+    position: absolute;
+    left: 0;
+    top: 0;
+    background: var(--vscode-editor-background, #1e1e1e);
+    z-index: 1001;
+    height: 100vh;
+    width: 100vw;
+    overflow: hidden;
+    visibility: hidden;
+  }
 }
 
 .page-content {

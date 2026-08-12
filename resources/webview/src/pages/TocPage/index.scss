@@ -15,7 +15,7 @@
   .toc-list {
     margin-top: 30px;
     list-style: none;
-    max-height: calc(100vh - 30px);
+    height: calc(100vh - 30px);
     overflow-y: auto;
     padding: 0;
   }
@@ -25,7 +25,12 @@
     border-radius: 4px;
     margin-bottom: 4px;
     font-size: 12px;
+    cursor: pointer;
     background: var(--vscode-list-hoverBackground, #2a2d2e);
+
+    &.last-read {
+      background-color: #ff6700;
+    }
   }
 
   .toc-item:hover {

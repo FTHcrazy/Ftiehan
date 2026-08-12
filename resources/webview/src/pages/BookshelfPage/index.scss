@@ -1,10 +1,18 @@
 .home {
-  padding: 12px;
-
+  height: 100%;
+  .title {
+    padding: 0px 12px 8px;
+    padding: 4px 0;
+    font-size: 12px;
+    font-weight: 600;
+  }
   .book-list {
     list-style: none;
     overflow-y: auto;
-    li {
+    height: calc(100vh - 50px);
+    padding: 0 12px 12px 12px;
+
+    .item {
       padding: 4px 10px;
       border-radius: 4px;
       margin-bottom: 4px;

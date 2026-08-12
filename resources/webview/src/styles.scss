@@ -1,5 +1,8 @@
 :root {
   color-scheme: dark;
+  --reader-font-size: 14px;
+  --reader-line-height: 1.8;
+  --reader-paragraph-spacing: 12px;
 }
 
 * {
@@ -62,31 +65,3 @@ h3 {
   padding-left: 52px;
 }
 
-.last-read {
-  background-color: #ff6700;
-}
-
-.settings-panel {
-  margin-top: 16px;
-  padding-top: 12px;
-}
-
-.settings-row {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  margin-bottom: 8px;
-}
-
-.settings-row label {
-  width: 120px;
-}
-
-.settings-row input {
-  flex: 1;
-}
-
-.settings-actions {
-  display: flex;
-  gap: 8px;
-}

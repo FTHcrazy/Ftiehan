@@ -25,6 +25,11 @@ export class ReaderWebviewProvider implements vscode.WebviewViewProvider {
     fontSize: number;
     lineHeight: number;
     paragraphSpacing: number;
+    prevKey: string;
+    nextKey: string;
+    hideKey: string;
+    scrollUpKey: string;
+    scrollDownKey: string;
   };
   private progress: Record<string, { lastChapter: number; timestamp: number }>;
 
@@ -39,7 +44,17 @@ export class ReaderWebviewProvider implements vscode.WebviewViewProvider {
     if (!fs.existsSync(this.booksDir)) {
       fs.mkdirSync(this.booksDir, { recursive: true });
     }
-    const defaults = { fontSize: 14, lineHeight: 1.8, paragraphSpacing: 12 };
+    const defaults = {
+      fontSize: 14,
+      lineHeight: 1.8,
+      paragraphSpacing: 12,
+      prevKey: "a",
+      nextKey: "d",
+      hideKey: "q",
+      scrollUpKey: "w",
+      scrollDownKey: "s",
+      scrollAmount: 120
+    };
     this.settings = this.state.get("readerSettings", defaults);
     this.progress = this.state.get("readerProgress", {});
   }
@@ -69,6 +84,28 @@ export class ReaderWebviewProvider implements vscode.WebviewViewProvider {
         case "saveSettings":
           if (msg.settings) {
             this.settings = Object.assign(this.settings, msg.settings);
+            if (typeof this.settings.prevKey === "string") {
+              this.settings.prevKey =
+                this.settings.prevKey.trim().slice(0, 1).toLowerCase() || "a";
+            }
+            if (typeof this.settings.nextKey === "string") {
+              this.settings.nextKey =
+                this.settings.nextKey.trim().slice(0, 1).toLowerCase() || "d";
+            }
+            if (typeof this.settings.hideKey === "string") {
+              this.settings.hideKey =
+                this.settings.hideKey.trim().slice(0, 1).toLowerCase() || "q";
+            }
+            if (typeof this.settings.scrollUpKey === "string") {
+              this.settings.scrollUpKey =
+                this.settings.scrollUpKey.trim().slice(0, 1).toLowerCase() ||
+                "w";
+            }
+            if (typeof this.settings.scrollDownKey === "string") {
+              this.settings.scrollDownKey =
+                this.settings.scrollDownKey.trim().slice(0, 1).toLowerCase() ||
+                "s";
+            }
             this.state.update("readerSettings", this.settings).then(
               () => {},
               () => {},
@@ -177,7 +214,7 @@ export class ReaderWebviewProvider implements vscode.WebviewViewProvider {
       return;
     }
     this.view.webview.postMessage({
-      type: "settings",
+      type: "updateSettings",
       settings: this.settings,
     });
   }
@@ -380,6 +417,7 @@ export class ReaderWebviewProvider implements vscode.WebviewViewProvider {
         type: "chapterContent",
         content,
         chapterIndex,
+        lastRead: this.progress[fileName]?.lastChapter ?? -1,
       });
     } finally {
       await fd.close();

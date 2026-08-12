@@ -14,6 +14,11 @@
     z-index: 199;
     height: 30px;
     background: var(--vscode-editor-background, #1e1e1e);
+
+    span {
+      flex: 1;
+      text-align: center;
+    }
   }
 
   .reader-header button {
@@ -34,8 +39,8 @@
   .reader-content {
     margin-top: 30px;
     max-height: calc(100% - 30px);
-    font-size: 14px;
-    line-height: 1.8;
+    font-size: var(--reader-font-size, 14px);
+    line-height: var(--reader-line-height);
     white-space: pre-wrap;
     word-break: break-word;
     padding: 12px;

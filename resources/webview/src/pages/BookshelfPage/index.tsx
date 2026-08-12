@@ -1,31 +1,38 @@
-import { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { useReader } from "@/context/readerContext";
 import HeaderMenu from "@/components/HeaderMenu";
+import {
+  READER_LOADING_EVENT,
+  type ReaderLoadingDetail,
+} from "@/events/readerEvents";
 import "./index.scss";
 
 export default function BookshelfPage() {
-  const navigate = useNavigate();
   const { vscode, books } = useReader();
 
   const openBook = (fileName: string) => {
-    navigate(`/toc`);
+    window.dispatchEvent(
+      new CustomEvent<ReaderLoadingDetail>(READER_LOADING_EVENT, {
+        detail: { loading: true },
+      }),
+    );
     vscode?.postMessage({ type: "openBook", fileName });
   };
 
   return (
     <div className="home">
       <HeaderMenu />
-      <h3>我的书架</h3>
+      <div className="title">我的书架</div>
 
-      <ul className="book-list">
+      <div className="book-list">
         {books.map((book) => (
-          <li key={book} onClick={() => openBook(book)}>
+          <div className="item" key={book} onClick={() => openBook(book)}>
             {book}
-          </li>
+          </div>
         ))}
-      </ul>
-      {books.length === 0 && <div className="empty">暂无书籍，点击上方新增</div>}
+      </div>
+      {books.length === 0 && (
+        <div className="empty">暂无书籍，点击上方新增</div>
+      )}
     </div>
   );
 }
