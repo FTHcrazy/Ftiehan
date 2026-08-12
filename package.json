@@ -2,7 +2,7 @@
   "name": "mine-reader",
   "displayName": "Mine Reader",
   "description": "A local novel reader for VS Code with a clean and distraction-free reading experience.",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "publisher": "Ftiehan",
   "engines": {
     "vscode": "^1.106.0"

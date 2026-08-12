@@ -55,7 +55,7 @@ export default function TocPage() {
   return (
     <div id="readerView">
       <div className="reader-header">
-        <button onClick={() => navigate("/")}>返回书架</button>
+        <button onClick={() => navigate("/")}>返回</button>
 
         <span>{currentToc?.bookTitle}</span>
       </div>
