@@ -1,6 +1,6 @@
 type MessageFromExtension =
   | { type: "bookList"; books: BookItem[] }
-  | { type: "settings"; settings: ReaderSettings }
+  | { type: "updateSettings"; settings: ReaderSettings }
   | {
       type: "toc";
       bookTitle: string;
@@ -9,7 +9,12 @@ type MessageFromExtension =
       chapters?: Chapter[];
       lastRead?: number;
     }
-  | { type: "chapterContent"; content: string; chapterIndex: number }
+  | {
+      type: "chapterContent";
+      content: string;
+      chapterIndex: number;
+      lastRead: number;
+    }
   | { type: "bookError"; error: string };
 
 type MessageToExtension =

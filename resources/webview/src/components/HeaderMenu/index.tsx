@@ -1,12 +1,10 @@
-import React from "react";
 import { useNavigate } from "react-router-dom";
 import { useReader } from "@/context/readerContext";
 import "./index.scss";
 
-
 export default function HeaderMenu() {
   const navigate = useNavigate();
-  const { vscode, books } = useReader();
+  const { vscode } = useReader();
   function postMessage(message: MessageToExtension) {
     vscode?.postMessage(message);
   }

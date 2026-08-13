@@ -80,7 +80,7 @@ export function ReaderProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     function receive(event: MessageEvent) {
-      const msg = event.data;
+      const msg: MessageFromExtension = event.data;
 
       switch (msg.type) {
         case "bookList":
@@ -88,7 +88,6 @@ export function ReaderProvider({ children }: { children: React.ReactNode }) {
           break;
 
         case "updateSettings":
-          console.log("更新", msg.settings);
           const { fontSize = 14, lineHeight = 1.8 } =
             msg.settings as ReaderSettings;
 

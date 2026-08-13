@@ -59,7 +59,7 @@ export default function ReaderPage() {
       <div className="reader-header">
         <button onClick={() => navigate(-1)}>返回</button>
 
-        <span>{currentToc?.bookTitle}</span>
+        <span>{currentToc?.toc?.[currentChapterIndex]?.title}</span>
         <button onClick={() => navigate("/settings")}>设置</button>
       </div>
 
