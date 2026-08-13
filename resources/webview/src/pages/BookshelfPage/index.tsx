@@ -4,6 +4,7 @@ import {
   READER_LOADING_EVENT,
   type ReaderLoadingDetail,
 } from "@/events/readerEvents";
+import { BooksIcon } from "@/components";
 import "./index.scss";
 
 export default function BookshelfPage() {
@@ -21,7 +22,9 @@ export default function BookshelfPage() {
   return (
     <div className="home">
       <HeaderMenu />
-      <div className="title">我的书架</div>
+      <div className="title">
+        <BooksIcon className="svg-container" />
+      </div>
 
       <div className="book-list">
         {books.map((book) => (

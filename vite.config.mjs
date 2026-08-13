@@ -1,5 +1,6 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import svgr from "vite-plugin-svgr";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -11,7 +12,7 @@ export default defineConfig({
 
   base: "./",
 
-  plugins: [react()],
+  plugins: [react(), svgr()],
 
   resolve: {
     alias: {

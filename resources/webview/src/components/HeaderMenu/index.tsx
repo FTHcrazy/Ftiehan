@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { useReader } from "@/context/readerContext";
+import { AddIcon, RefreshIcon, SettingIcon } from "@/components";
 import "./index.scss";
 
 export default function HeaderMenu() {
@@ -11,9 +12,15 @@ export default function HeaderMenu() {
 
   return (
     <div className="header-menu">
-      <button onClick={() => postMessage({ type: "addBook" })}>+ 新增</button>
-      <button onClick={() => postMessage({ type: "refresh" })}>刷新列表</button>
-      <button onClick={() => navigate(`/settings`)}>设置</button>
+      <div className="btn" onClick={() => postMessage({ type: "addBook" })}>
+        <AddIcon className="svg-container" />
+      </div>
+      <div className="btn" onClick={() => postMessage({ type: "refresh" })}>
+        <RefreshIcon className="svg-container" />
+      </div>
+      <div className="btn" onClick={() => navigate(`/settings`)}>
+        <SettingIcon className="svg-container" />
+      </div>
     </div>
   );
 }

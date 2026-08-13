@@ -1,18 +1,16 @@
 .header-menu {
   display: flex;
+  height: 24px;
+  padding: 2px 0;
 
-  button {
+  .btn {
+    text-align: center;
     flex: 1;
-    padding: 4px 0;
-    border: none;
-    border-radius: 4px;
     cursor: pointer;
-    font-size: 12px;
     background: var(--vscode-sideBar-background, #1e1e1e);
-    color: var(--vscode-button-foreground, #fff);
   }
 
-  button:hover {
+  .btn:hover {
     background: var(--vscode-list-hoverBackground, #2a2d2e);
   }
 }

@@ -4,6 +4,13 @@
     height: 30px;
     align-items: center;
     gap: 8px;
+    padding: 0 12px;
+
+    .btn {
+      height: 20px;
+      min-width: 30px;
+      cursor: pointer;
+    }
   }
 
   .settings-panel {

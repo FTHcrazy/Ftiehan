@@ -1,5 +1,6 @@
 #readerView {
   .reader-header {
+    padding: 0 12px;
     display: flex;
     align-items: center;
     gap: 8px;
@@ -11,8 +12,10 @@
     height: 30px;
     background: var(--vscode-editor-background, #1e1e1e);
 
-    button {
-      font-size: 12px;
+    .btn {
+      height: 20px;
+      min-width: 30px;
+      cursor: pointer;
     }
   }
 
@@ -25,15 +28,20 @@
   }
 
   .toc-item {
+    display: flex;
+    justify-content: space-between;
     padding: 4px 10px;
     border-radius: 4px;
     margin-bottom: 4px;
     font-size: 12px;
     cursor: pointer;
+    align-items: center;
     background: var(--vscode-list-hoverBackground, #2a2d2e);
 
-    &.last-read {
-      background-color: #ff6700;
+    .last-read {
+      height: 16px;
+      width: 16px;
+      color: #ff6700;
     }
   }
 

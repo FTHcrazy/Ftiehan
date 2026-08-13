@@ -2,6 +2,7 @@ import { useNavigate } from "react-router-dom";
 import { useReader } from "@/context/readerContext";
 import { Virtuoso } from "react-virtuoso";
 import "./index.scss";
+import { BackIcon, RegionIcon } from "@/components";
 
 const Footer = () => <div className="footer">到底啦~</div>;
 
@@ -31,7 +32,9 @@ export default function TocPage() {
   return (
     <div id="readerView">
       <div className="reader-header">
-        <button onClick={() => navigate("/")}>返回</button>
+        <div className="btn" onClick={() => navigate("/")}>
+          <BackIcon className="svg-container" />
+        </div>
 
         <span>{currentToc?.bookTitle}</span>
       </div>
@@ -46,10 +49,13 @@ export default function TocPage() {
           itemContent={(index, item) => (
             <div
               key={index}
-              className={`toc-item ${currentToc?.lastRead === index ? " last-read" : ""}`}
+              className={`toc-item`}
               onClick={() => requestChapter(index)}
             >
               {item.title}
+              {currentToc?.lastRead === index && (
+                <RegionIcon className="last-read" />
+              )}
             </div>
           )}
         />

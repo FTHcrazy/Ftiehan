@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useReader } from "@/context/readerContext";
+import { BackIcon } from "@/components";
 import "./index.scss";
 
 export default function SettingsPage() {
@@ -24,7 +25,9 @@ export default function SettingsPage() {
   return (
     <div className="settings-page">
       <div className="settings-herder">
-        <button onClick={back}>返回</button>
+        <div className="btn" onClick={back}>
+          <BackIcon className="svg-container" />
+        </div>
         <span>阅读设置</span>
       </div>
 
@@ -161,7 +164,7 @@ export default function SettingsPage() {
       </div>
 
       <div className="settings-actions">
-        <button onClick={saveSettings}>保存设置</button>
+        <button onClick={saveSettings}>保存</button>
         <button onClick={back}>关闭</button>
       </div>
     </div>

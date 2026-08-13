@@ -4,6 +4,7 @@
   position: relative;
 
   .reader-header {
+    padding: 0 12px;
     display: flex;
     align-items: center;
     gap: 8px;
@@ -15,16 +16,16 @@
     height: 30px;
     background: var(--vscode-editor-background, #1e1e1e);
 
+    .btn {
+      height: 20px;
+      min-width: 30px;
+      cursor: pointer;
+    }
+
     span {
       flex: 1;
       text-align: center;
     }
-  }
-
-  .reader-header button {
-    flex: none;
-    padding: 2px 8px;
-    font-size: 12px;
   }
 
   .reader-title {

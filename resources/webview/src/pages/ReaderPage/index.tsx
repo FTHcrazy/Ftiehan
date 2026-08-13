@@ -5,6 +5,7 @@ import {
   READER_SCROLL_EVENT,
   type ReaderScrollDetail,
 } from "@/events/readerEvents";
+import { BackIcon, SettingIcon } from "@/components";
 import "./index.scss";
 
 export default function ReaderPage() {
@@ -57,10 +58,14 @@ export default function ReaderPage() {
   return (
     <div className="reader-page">
       <div className="reader-header">
-        <button onClick={() => navigate(-1)}>返回</button>
+        <div className="btn" onClick={() => navigate(-1)}>
+          <BackIcon className="svg-container" />
+        </div>
 
         <span>{currentToc?.toc?.[currentChapterIndex]?.title}</span>
-        <button onClick={() => navigate("/settings")}>设置</button>
+        <div className="btn" onClick={() => navigate("/settings")}>
+          <SettingIcon className="svg-container" />
+        </div>
       </div>
 
       {!content ? (
