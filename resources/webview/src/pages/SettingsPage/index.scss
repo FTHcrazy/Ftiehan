@@ -5,6 +5,8 @@
     align-items: center;
     gap: 8px;
     padding: 0 12px;
+    color: var(--reader-title);
+    font-weight: var(--reader-title-weight);
 
     .btn {
       height: 20px;
@@ -28,9 +30,11 @@
 
   .settings-row label {
     width: 120px;
+    color: var(--reader-text);
   }
 
-  .settings-row input {
+  .settings-row input,
+  .settings-row select {
     flex: 1;
   }
 

@@ -15,8 +15,13 @@
       border-radius: 4px;
       margin-bottom: 4px;
       font-size: 12px;
-      background: var(--vscode-list-hoverBackground, #2a2d2e);
+      background-color: var(--reader-btn-bg);
       cursor: pointer;
+      color: var(--reader-btn-text);
+    }
+
+    .item:hover {
+      background-color: var(--reader-btn-hover);
     }
   }
 

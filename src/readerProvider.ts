@@ -16,6 +16,8 @@ const BOOK_EXTS = new Set([
   ".djvu",
 ]);
 
+type ReaderTheme = "auto" | "green" | "warm" | "dark" | "mi-eye";
+
 export class ReaderWebviewProvider implements vscode.WebviewViewProvider {
   private view?: vscode.WebviewView;
   private readonly booksDir: string;
@@ -30,6 +32,8 @@ export class ReaderWebviewProvider implements vscode.WebviewViewProvider {
     hideKey: string;
     scrollUpKey: string;
     scrollDownKey: string;
+    scrollAmount: number;
+    theme: ReaderTheme;
   };
   private progress: Record<string, { lastChapter: number; timestamp: number }>;
 
@@ -44,7 +48,18 @@ export class ReaderWebviewProvider implements vscode.WebviewViewProvider {
     if (!fs.existsSync(this.booksDir)) {
       fs.mkdirSync(this.booksDir, { recursive: true });
     }
-    const defaults = {
+    const defaults: {
+      fontSize: number;
+      lineHeight: number;
+      paragraphSpacing: number;
+      prevKey: string;
+      nextKey: string;
+      hideKey: string;
+      scrollUpKey: string;
+      scrollDownKey: string;
+      scrollAmount: number;
+      theme: ReaderTheme;
+    } = {
       fontSize: 14,
       lineHeight: 1.8,
       paragraphSpacing: 12,
@@ -53,9 +68,13 @@ export class ReaderWebviewProvider implements vscode.WebviewViewProvider {
       hideKey: "q",
       scrollUpKey: "w",
       scrollDownKey: "s",
-      scrollAmount: 120
+      scrollAmount: 120,
+      theme: "auto",
     };
-    this.settings = this.state.get("readerSettings", defaults);
+    this.settings = this.state.get(
+      "readerSettings",
+      defaults,
+    ) as typeof defaults;
     this.progress = this.state.get("readerProgress", {});
   }
 
@@ -105,6 +124,21 @@ export class ReaderWebviewProvider implements vscode.WebviewViewProvider {
               this.settings.scrollDownKey =
                 this.settings.scrollDownKey.trim().slice(0, 1).toLowerCase() ||
                 "s";
+            }
+            const validThemes = [
+              "auto",
+              "green",
+              "warm",
+              "dark",
+              "mi-eye",
+            ] as const;
+            if (
+              typeof this.settings.theme !== "string" ||
+              !validThemes.includes(
+                this.settings.theme as (typeof validThemes)[number],
+              )
+            ) {
+              this.settings.theme = "auto";
             }
             this.state.update("readerSettings", this.settings).then(
               () => {},

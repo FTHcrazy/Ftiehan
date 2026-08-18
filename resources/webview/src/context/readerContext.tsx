@@ -45,7 +45,8 @@ const defaultSettings: ReaderSettings = {
   scrollUpKey: "w",
   scrollDownKey: "s",
   hideKey: "q",
-  scrollAmount: 120
+  scrollAmount: 120,
+  theme: "auto",
 };
 
 export const useReader = create<ReaderStore>((set) => ({
@@ -88,8 +89,11 @@ export function ReaderProvider({ children }: { children: React.ReactNode }) {
           break;
 
         case "updateSettings":
-          const { fontSize = 14, lineHeight = 1.8 } =
-            msg.settings as ReaderSettings;
+          const {
+            fontSize = 14,
+            lineHeight = 1.8,
+            theme = "auto",
+          } = msg.settings as ReaderSettings;
 
           document.documentElement.style.setProperty(
             "--reader-font-size",
@@ -98,6 +102,12 @@ export function ReaderProvider({ children }: { children: React.ReactNode }) {
           document.documentElement.style.setProperty(
             "--reader-line-height",
             String(lineHeight),
+          );
+          document.documentElement.setAttribute(
+            "data-theme",
+            ["auto", "green", "warm", "dark", "mi-eye"].includes(theme)
+              ? theme
+              : "auto",
           );
           setSettings(msg.settings);
           break;

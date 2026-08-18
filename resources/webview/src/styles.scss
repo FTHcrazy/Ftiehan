@@ -1,9 +1,99 @@
-:root {
-  color-scheme: dark;
-  --reader-svg-color: #707070;
+/* ========== 默认主题：自动跟随 VSCode ========== */
+:root,
+[data-theme="auto"] {
+  /* 背景 & 文字 */
+  --reader-bg: var(--vscode-editor-background);
+  --reader-text: var(--vscode-editor-foreground);
+  --reader-title: var(--vscode-editor-foreground);
+
+  --reader-title-weight: 600;
+  --reader-text-weight: 500;
+
+  /* 按钮：使用 VSCode 按钮语义色 */
+  --reader-btn-bg: var(--vscode-button-background);
+  --reader-btn-hover: var(--vscode-button-hoverBackground);
+  --reader-btn-active: var(--vscode-button-hoverBackground);
+  --reader-btn-text: var(--vscode-button-foreground);
+  --reader-btn-icon: var(--vscode-button-foreground);
+
+  /* 交互反馈 */
+  --reader-selection: var(--vscode-editor-selectionBackground);
+  --reader-scrollbar: var(--vscode-scrollbarSlider-background);
+  --reader-link: var(--vscode-textLink-foreground);
+
+  /* 布局保持自定义（VSCode 无对应语义） */
   --reader-font-size: 14px;
   --reader-line-height: 1.8;
-  --reader-paragraph-spacing: 12px;
+  --reader-padding: 2rem;
+  --reader-transition: 0.3s;
+}
+
+/* ========== 护眼绿（手动覆盖） ========== */
+[data-theme="green"] {
+  --reader-bg: #c7edcc;
+  --reader-text: #2b3328;
+  --reader-title: #1a5632;
+  --reader-btn-bg: #5fad8b;
+  --reader-btn-hover: #4e9a78;
+  --reader-btn-active: #3d8766;
+  --reader-btn-text: #ffffff;
+  --reader-btn-icon: #ffffff;
+  --reader-selection: #a3d9b1;
+  --reader-scrollbar: #a8d8b9;
+  --reader-link: #2e7d5b;
+}
+
+/* ========== 暖纸色 ========== */
+[data-theme="warm"] {
+  --reader-bg: #f5f0e8;
+  --reader-text: #3d3229;
+  --reader-title: #5c4033;
+  --reader-btn-bg: #c4a882;
+  --reader-btn-hover: #b0956e;
+  --reader-btn-active: #9a825c;
+  --reader-btn-text: #ffffff;
+  --reader-btn-icon: #ffffff;
+  --reader-selection: #e6d9c6;
+  --reader-scrollbar: #d4c4ae;
+  --reader-link: #8b6914;
+}
+
+/* ========== 夜间模式 ========== */
+[data-theme="dark"] {
+  --reader-bg: #1e2420;
+  --reader-text: #b8c9bd;
+  --reader-title: #8fbfa0;
+  --reader-btn-bg: #3d5a47;
+  --reader-btn-hover: #4a6b55;
+  --reader-btn-active: #577d63;
+  --reader-btn-text: #e0ede5;
+  --reader-btn-icon: #e0ede5;
+  --reader-selection: #2e3d34;
+  --reader-scrollbar: #3a4d40;
+  --reader-link: #7db89a;
+}
+
+/* ========== 小米护眼主题 ========== */
+[data-theme="mi-eye"] {
+  --reader-bg: #d6c9a8;
+  --reader-text: #3e3221;
+  --reader-title: #2a1f0e;
+  --reader-link: #7a6234;
+
+  --reader-btn-bg: #b8a882;
+  --reader-btn-hover: #a69570;
+  --reader-btn-active: #968560;
+  --reader-btn-text: #ffffff;
+  --reader-btn-icon: #ffffff;
+
+  --reader-selection: #c4b48e;
+  --reader-scrollbar: #bfb08c;
+
+  /* 标题栏沿用策略一：同背景+边框分隔 */
+  --reader-header-bg: #d6c9a8;
+  --reader-header-border: #c4b48e;
+  --reader-header-text: #3e3221;
+  --reader-header-icon: #2a1f0e;
 }
 
 * {
@@ -22,12 +112,47 @@ html,
 #root {
   min-height: 100vh;
   font-family: var(--vscode-font-family, sans-serif);
-  color: var(--vscode-foreground, #ccc);
-  background: var(--vscode-sideBar-background, #1e1e1e);
+  color: var(--reader-text);
+  background: var(--reader-bg);
+  font-weight: var(--reader-text-weight);
+  scrollbar-color: var(
+      --reader-scrollbar,
+      var(--vscode-scrollbarSlider-background)
+    )
+    transparent;
+  scrollbar-width: thin;
+}
+
+* {
+  scrollbar-color: var(
+      --reader-scrollbar,
+      var(--vscode-scrollbarSlider-background)
+    )
+    transparent;
+  scrollbar-width: thin;
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--reader-scrollbar, var(--vscode-scrollbarSlider-background));
+  border-radius: 999px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--reader-scrollbar, var(--vscode-scrollbarSlider-background));
+  opacity: 0.9;
 }
 
 .svg-container {
-  color: var(--reader-svg-color);
+  color: var(--reader-btn-bg);
   width: 20px;
   height: 20px;
 }

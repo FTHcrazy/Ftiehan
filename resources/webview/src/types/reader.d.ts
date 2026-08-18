@@ -1,3 +1,5 @@
+type ReaderTheme = "auto" | "green" | "warm" | "dark" | "mi-eye";
+
 type ReaderSettings = {
   fontSize: number;
   lineHeight: number;
@@ -8,6 +10,7 @@ type ReaderSettings = {
   scrollDownKey: string;
   hideKey: string;
   scrollAmount: number;
+  theme: ReaderTheme;
 };
 
 type BookItem = string;

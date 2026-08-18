@@ -10,7 +10,8 @@
     top: 0;
     z-index: 199;
     height: 30px;
-    background: var(--vscode-editor-background, #1e1e1e);
+    color: var(--reader-title);
+    font-weight: var(--reader-title-weight);
 
     .btn {
       height: 20px;
@@ -32,11 +33,12 @@
     justify-content: space-between;
     padding: 4px 10px;
     border-radius: 4px;
-    margin-bottom: 4px;
+    margin: 4px 12px;
     font-size: 12px;
     cursor: pointer;
     align-items: center;
-    background: var(--vscode-list-hoverBackground, #2a2d2e);
+    background-color: var(--reader-btn-bg);
+    color: var(--reader-btn-text);
 
     .last-read {
       height: 16px;
@@ -46,6 +48,6 @@
   }
 
   .toc-item:hover {
-    background: var(--vscode-list-activeSelectionBackground, #094771);
+    background: var(--reader-btn-active);
   }
 }

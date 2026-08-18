@@ -33,6 +33,24 @@ export default function SettingsPage() {
 
       <div className="settings-panel">
         <div className="settings-row">
+          <label>主题色</label>
+          <select
+            value={localSettings.theme}
+            onChange={(e) =>
+              setLocalSettings({
+                ...localSettings,
+                theme: e.target.value as ReaderTheme,
+              })
+            }
+          >
+            <option value="auto">跟随 VS Code</option>
+            <option value="green">护眼绿</option>
+            <option value="warm">暖纸色</option>
+            <option value="dark">夜间模式</option>
+            <option value="mi-eye">小米护眼模式</option>
+          </select>
+        </div>
+        <div className="settings-row">
           <label>字体大小 (px)</label>
 
           <input

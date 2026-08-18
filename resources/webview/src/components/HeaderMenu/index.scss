@@ -7,10 +7,5 @@
     text-align: center;
     flex: 1;
     cursor: pointer;
-    background: var(--vscode-sideBar-background, #1e1e1e);
-  }
-
-  .btn:hover {
-    background: var(--vscode-list-hoverBackground, #2a2d2e);
   }
 }
