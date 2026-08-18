@@ -111,10 +111,16 @@ body,
 html,
 #root {
   min-height: 100vh;
-  font-family: var(--vscode-font-family, sans-serif);
+  font-family:
+    system-ui,
+    -apple-system,
+    "PingFang SC",
+    "Microsoft YaHei UI",
+    sans-serif;
   color: var(--reader-text);
   background: var(--reader-bg);
   font-weight: var(--reader-text-weight);
+  -webkit-font-smoothing: antialiased;
   scrollbar-color: var(
       --reader-scrollbar,
       var(--vscode-scrollbarSlider-background)
