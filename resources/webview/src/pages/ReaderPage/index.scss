@@ -5,6 +5,23 @@
   background-color: var(--reader-bg);
   color: var(--reader-text);
 
+  .reader-hotzone {
+    position: absolute;
+    top: 30px;
+    bottom: 0;
+    width: 24%;
+    z-index: 10;
+    cursor: pointer;
+  }
+
+  .reader-hotzone-left {
+    left: 0;
+  }
+
+  .reader-hotzone-right {
+    right: 0;
+  }
+
   .reader-header {
     padding: 0 12px;
     display: flex;

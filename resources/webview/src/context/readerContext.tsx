@@ -47,6 +47,7 @@ const defaultSettings: ReaderSettings = {
   hideKey: "q",
   scrollAmount: 120,
   theme: "auto",
+  singleHandMode: false,
 };
 
 export const useReader = create<ReaderStore>((set) => ({

@@ -179,6 +179,25 @@ export default function SettingsPage() {
             }
           />
         </div>
+        <div className="settings-row">
+          <label>单手模式</label>
+          <input
+            type="checkbox"
+            checked={Boolean(localSettings.singleHandMode)}
+            onChange={(e) =>
+              setLocalSettings({
+                ...localSettings,
+                singleHandMode: e.target.checked,
+              })
+            }
+          />
+        </div>
+        <div className="settings-row">
+          <label></label>
+          <small>
+            开启后，点击正文左右侧切换上下章，鼠标右键切换隐藏状态
+          </small>
+        </div>
       </div>
 
       <div className="settings-actions">

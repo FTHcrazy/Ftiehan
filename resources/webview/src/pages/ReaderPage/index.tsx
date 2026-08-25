@@ -12,7 +12,8 @@ export default function ReaderPage() {
   const navigate = useNavigate();
   const contentRef = useRef<HTMLDivElement>(null);
 
-  const { vscode, currentToc, content, currentChapterIndex } = useReader();
+  const { vscode, currentToc, content, currentChapterIndex, settings } =
+    useReader();
 
   useEffect(() => {
     contentRef.current?.scrollTo({ top: 0 });
@@ -55,6 +56,27 @@ export default function ReaderPage() {
     });
   };
 
+  const singleHandMode = Boolean(settings.singleHandMode);
+
+  const handleContentMouseDown = (event: React.MouseEvent<HTMLDivElement>) => {
+    if (!singleHandMode || event.button !== 0 || !content) return;
+
+    const rect = event.currentTarget.getBoundingClientRect();
+    const ratio = (event.clientX - rect.left) / rect.width;
+
+    if (ratio < 0.2 && currentChapterIndex > 0) {
+      requestChapter(currentChapterIndex - 1);
+      return;
+    }
+
+    if (ratio > 0.8) {
+      const maxIndex = (currentToc?.chapters?.length ?? 1) - 1;
+      if (currentChapterIndex < maxIndex) {
+        requestChapter(currentChapterIndex + 1);
+      }
+    }
+  };
+
   return (
     <div className="reader-page">
       <div className="reader-header">
@@ -87,7 +109,11 @@ export default function ReaderPage() {
           </div>
         ) : null
       ) : (
-        <div className="reader-content" ref={contentRef}>
+        <div
+          className="reader-content"
+          ref={contentRef}
+          onMouseDown={handleContentMouseDown}
+        >
           {content.split(/\n\s*\n/).map((paragraph, index) => (
             <p key={index}>{paragraph}</p>
           ))}

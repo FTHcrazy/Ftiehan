@@ -18,6 +18,11 @@ const BOOK_EXTS = new Set([
 
 type ReaderTheme = "auto" | "green" | "warm" | "dark" | "mi-eye";
 
+const CHAPTER_TITLE_RE =
+  /^\s*(?:第\s*[零〇一二三四五六七八九十百千万兩两貳參肆伍陸柒捌玖拾佰仟萬0-9]+\s*(?:章|回|卷|集|篇|部|节)|[Cc]hapter\s+[0-9０-９]+).*$/;
+const TXT_META_RE =
+  /[『」』「」]|作者[：:]|状态[：:]|内容简介|本书地址|更新时间|最后更新|txt下载/i;
+
 export class ReaderWebviewProvider implements vscode.WebviewViewProvider {
   private view?: vscode.WebviewView;
   private readonly booksDir: string;
@@ -34,6 +39,7 @@ export class ReaderWebviewProvider implements vscode.WebviewViewProvider {
     scrollDownKey: string;
     scrollAmount: number;
     theme: ReaderTheme;
+    singleHandMode: boolean;
   };
   private progress: Record<string, { lastChapter: number; timestamp: number }>;
 
@@ -59,6 +65,7 @@ export class ReaderWebviewProvider implements vscode.WebviewViewProvider {
       scrollDownKey: string;
       scrollAmount: number;
       theme: ReaderTheme;
+      singleHandMode: boolean;
     } = {
       fontSize: 14,
       lineHeight: 1.8,
@@ -70,6 +77,7 @@ export class ReaderWebviewProvider implements vscode.WebviewViewProvider {
       scrollDownKey: "s",
       scrollAmount: 120,
       theme: "auto",
+      singleHandMode: false,
     };
     this.settings = this.state.get(
       "readerSettings",
@@ -140,6 +148,7 @@ export class ReaderWebviewProvider implements vscode.WebviewViewProvider {
             ) {
               this.settings.theme = "auto";
             }
+            this.settings.singleHandMode = !!this.settings.singleHandMode;
             this.state.update("readerSettings", this.settings).then(
               () => {},
               () => {},
@@ -367,10 +376,6 @@ export class ReaderWebviewProvider implements vscode.WebviewViewProvider {
     filePath: string,
     encoding: string,
   ): Promise<{ title: string; offset: number }[]> {
-    const CHAPTER_RE =
-      /^\s*(第[零一二三四五六七八九十百千万\d]+\s*[章节回卷集篇部节].*|Chapter\s+[\d０-９]+.*)$/i;
-    const META_RE =
-      /[『」』「」]|作者[：:]|状态[：:]|内容简介|本书地址|更新时间|最后更新|txt下载/i;
     const chapters: { title: string; offset: number }[] = [];
 
     const buf = await fs.promises.readFile(filePath);
@@ -386,7 +391,7 @@ export class ReaderWebviewProvider implements vscode.WebviewViewProvider {
           ? Buffer.byteLength(rawLine, "utf-8")
           : iconv.encode(rawLine, encoding).length;
 
-      if (!META_RE.test(line) && CHAPTER_RE.test(line)) {
+      if (!TXT_META_RE.test(line) && CHAPTER_TITLE_RE.test(line)) {
         const trimmedTitle = line.trim();
         const last = chapters[chapters.length - 1];
         // 下一行的起始字节偏移量

@@ -12,6 +12,16 @@ export function useMainListener(globalMaskRef: GlobalMaskRef) {
   const getReaderState = useReader.getState;
 
   useEffect(() => {
+    const toggleHideMode = () => {
+      const { isHide, setIsHide } = getReaderState();
+      const mask = globalMaskRef.current;
+      if (!mask) return;
+
+      setIsHide(!isHide);
+      const isVisible = getComputedStyle(mask).visibility !== "hidden";
+      mask.style.visibility = isVisible ? "hidden" : "visible";
+    };
+
     const rawHandleKeyDown = (event: KeyboardEvent) => {
       // 如果焦点在输入框中，忽略快捷键
       const active = document.activeElement;
@@ -24,14 +34,8 @@ export function useMainListener(globalMaskRef: GlobalMaskRef) {
         return;
       }
 
-      const {
-        settings,
-        currentChapterIndex,
-        currentToc,
-        vscode,
-        isHide,
-        setIsHide,
-      } = getReaderState();
+      const { settings, currentChapterIndex, currentToc, vscode, isHide } =
+        getReaderState();
 
       const hashPath = window.location.hash.startsWith("#")
         ? window.location.hash.slice(1)
@@ -93,7 +97,6 @@ export function useMainListener(globalMaskRef: GlobalMaskRef) {
             detail: { direction: "up", amount: scrollAmount },
           }),
         );
-        // TODO: readerContent.scrollBy({ top: -120, behavior: "smooth" });
       } else if (key === scrollDownKey && currentPath === "/reader") {
         event.preventDefault();
         window.dispatchEvent(
@@ -101,24 +104,34 @@ export function useMainListener(globalMaskRef: GlobalMaskRef) {
             detail: { direction: "down", amount: scrollAmount },
           }),
         );
-        // TODO: readerContent.scrollBy({ top: 120, behavior: "smooth" });
       } else if (key === hideKey) {
         event.preventDefault();
-        const mask = globalMaskRef.current;
-        if (mask) {
-          setIsHide(!isHide);
-          const isVisible = getComputedStyle(mask).visibility !== "hidden";
-          mask.style.visibility = isVisible ? "hidden" : "visible";
-        }
+        toggleHideMode();
       }
+    };
+
+    const rawHandleContextMenu = (event: MouseEvent) => {
+      const { settings } = getReaderState();
+
+      if (!settings.singleHandMode) {
+        return;
+      }
+
+      event.preventDefault();
+      event.stopPropagation();
+      toggleHideMode();
     };
 
     const handleKeyDown = throttle(rawHandleKeyDown, 120);
 
     window.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("contextmenu", rawHandleContextMenu, {
+      capture: true,
+    });
 
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("contextmenu", rawHandleContextMenu);
     };
   }, [globalMaskRef]);
 }

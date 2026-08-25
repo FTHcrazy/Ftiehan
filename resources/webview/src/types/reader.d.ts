@@ -11,6 +11,7 @@ type ReaderSettings = {
   hideKey: string;
   scrollAmount: number;
   theme: ReaderTheme;
+  singleHandMode: boolean;
 };
 
 type BookItem = string;
